@@ -1,0 +1,116 @@
+/* ------------------------------------------------------------------
+   /cv: one A4 page. Same fonts, tokens and mark as the site; sized in
+   points so screen and print match. The sheet is fixed to the light
+   palette; around it the page follows the visitor's theme.
+------------------------------------------------------------------- */
+@layer components {
+  .cv-page {
+    min-height: 100svh;
+    padding-bottom: var(--s-9);
+  }
+  .cv-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    max-width: calc(210mm + var(--margin) * 2);
+    padding-block: var(--s-5);
+  }
+
+  .cv-sheet {
+    width: 210mm;
+    min-height: 297mm;
+    margin-inline: auto;
+    padding: 15mm 16mm;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 10.5pt;
+    line-height: 1.42;
+    border: 1px solid var(--line);
+  }
+  @media screen and (max-width: 230mm) {
+    /* Small screens: reflow instead of a scaled page. */
+    .cv-sheet { width: auto; min-height: 0; margin-inline: var(--margin); padding: var(--s-6) var(--s-5); }
+  }
+
+  .cv-sheet a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.15em; }
+  .cv-sheet a:hover { color: var(--accent-ink); }
+
+  .cv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 6mm; }
+  .cv-name {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" var(--wdth-display);
+    font-size: 26pt;
+    font-weight: 720;
+    line-height: 1;
+  }
+  .cv-role { font-size: 12pt; font-weight: 600; color: var(--accent-ink); margin-top: 1.5mm; }
+  .cv-mark { width: 13mm; height: 13mm; }
+
+  .cv-contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1mm 5mm;
+    margin-top: 3.5mm;
+    padding-bottom: 3.5mm;
+    border-bottom: 1px solid var(--line-strong);
+    font-size: 9.5pt;
+  }
+
+  .cv-section { margin-top: 4.5mm; }
+  .cv-section h2 {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" var(--wdth-display);
+    font-size: 12.5pt;
+    font-weight: 680;
+    color: var(--accent-ink);
+    margin-bottom: 1.5mm;
+  }
+  .cv-section p + p { margin-top: 1mm; }
+
+  .cv-role-block + .cv-role-block { margin-top: 3mm; }
+  .cv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+  h3.cv-row { font-family: var(--font-sans); font-size: 10.5pt; font-weight: 700; }
+  .cv-meta { flex: none; font-size: 9.5pt; font-weight: 400; color: var(--ink-muted); }
+  .cv-bullets { margin-top: 1mm; display: grid; gap: 0.6mm; }
+  /* Bullet rule is a background, not a positioned pseudo-element: positioned
+     boxes are painted later, which scrambles the PDF's text order for ATS. */
+  .cv-bullets li {
+    padding-left: 4mm;
+    background: linear-gradient(var(--line-strong), var(--line-strong)) 0 0.72em / 2.2mm 1px no-repeat;
+  }
+  .cv-stack { margin-top: 1mm; font-size: 9.5pt; color: var(--ink-muted); }
+
+  .cv-skills { display: grid; gap: 0.8mm; }
+  /* Group name padded to a column, but group and tools stay one line of text. */
+  .cv-skills strong { display: inline-block; min-width: 33mm; }
+
+  @media screen and (max-width: 230mm) {
+    .cv-row { flex-direction: column; gap: 0; }
+    .cv-skills strong { min-width: 0; }
+  }
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  html, body { background: var(--surface) !important; }
+  .cv-toolbar, .site-header, .site-footer, .skip-link, .intro { display: none !important; }
+  .cv-page { padding: 0; min-height: 0; }
+  .cv-sheet {
+    /* Natural height, never clipped: overflow becomes a second page, which
+       the export script detects and rejects. */
+    width: 210mm;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    background: var(--surface);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .cv-sheet a { text-decoration-color: var(--line-strong); }
+}

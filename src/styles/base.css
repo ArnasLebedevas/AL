@@ -1,0 +1,187 @@
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + var(--s-4));
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-variation-settings: "wdth" var(--wdth-display);
+    font-weight: 640;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background: var(--accent-fill);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+  /* Lenis (desktop pointers) takes over scrolling; let it, and keep native anchors working. */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
+}
+
+@layer components {
+  /* ---------- Layout ---------- */
+  .shell {
+    width: 100%;
+    max-width: calc(var(--max) + var(--margin) * 2);
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+
+  .grid-cols {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+
+  .section {
+    position: relative;
+    padding-block: var(--section-pad);
+  }
+
+  /* ---------- Type ---------- */
+  .t-display {
+    font-size: var(--fs-display);
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    font-weight: 720;
+  }
+  .t-h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -0.005em; }
+  .t-h2 { font-size: var(--fs-h2); line-height: 1.08; }
+  .t-h3 { font-size: var(--fs-h3); line-height: 1.2; }
+  .t-body { font-size: var(--fs-body); line-height: 1.6; }
+  .t-small { font-size: var(--fs-small); line-height: 1.5; letter-spacing: 0.005em; }
+  .t-mono {
+    font-family: var(--font-mono);
+    font-variation-settings: "wdth" 87.5;
+    font-size: var(--fs-mono);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    font-feature-settings: "zero" 1;
+  }
+  .measure { max-width: 66ch; }
+  /* Any use of the display face gets its map-lettering width. */
+  .font-display { font-variation-settings: "wdth" var(--wdth-display); }
+  /* Headings receive focus after in-page navigation; no ring for mouse users. */
+  [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+
+  /* ---------- Images: one art direction ----------
+     Every photo and screenshot: square corners, a 1px neatline in
+     --line-strong, no shadow, and the same palette tint. */
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background: var(--surface);
+    /* Neatline. An inset outline paints above the image without a layer. */
+    outline: 1px solid var(--line-strong);
+    outline-offset: -1px;
+  }
+
+  /* One grade for every photo: colour turned down a little (--photo-filter),
+     nothing layered over it, so hair and shadows keep their detail. Hover
+     eases to the untouched photo. */
+  .photo {
+    filter: var(--photo-filter);
+    transition: filter 700ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .frame:hover .photo { filter: none; }
+  }
+
+  /* ---------- Controls ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 2px;
+    font-weight: 600;
+    font-size: var(--fs-small);
+    background: var(--accent-fill);
+    color: var(--on-accent);
+    transition: background-color var(--d-sm) var(--ease-out);
+    cursor: pointer;
+  }
+  .btn:hover { background: color-mix(in oklab, var(--accent-fill) 86%, var(--ink)); }
+
+  /* Underline draws in from the left on hover; always visible for inline prose links. */
+  .link {
+    position: relative;
+    transition: color var(--d-sm) var(--ease-out);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2px 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--d-md) var(--ease-out);
+  }
+  .link:hover, .link:focus-visible { color: var(--accent-ink); }
+  .link:hover::after, .link:focus-visible::after, .link[aria-current="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .link-prose {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  .link-prose:hover { text-decoration-color: currentColor; color: var(--accent-ink); }
+
+  .skip-link {
+    position: fixed;
+    left: var(--margin);
+    top: var(--s-3);
+    z-index: 100;
+    transform: translateY(-200%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: var(--s-2) var(--s-4);
+  }
+  .skip-link:focus-visible { transform: none; }
+}
+
+@layer components {
+  /* Contour maps: a build-time SVG used as a mask over the accent colour. */
+  .terrain {
+    background-color: var(--accent);
+    -webkit-mask: var(--terrain) center / cover no-repeat;
+    mask: var(--terrain) center / cover no-repeat;
+  }
+}
+
+/* Unlayered on purpose: must beat text-colour utilities on nav links. */
+.link:hover, .link:focus-visible { color: var(--accent-ink); }
+/* Standalone text links get a 44px-tall hit area without changing the layout around them. */
+.link-tap { display: inline-block; padding-block: 12px; margin-block: -12px; }
