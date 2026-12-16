@@ -1,31 +1,27 @@
-import { Section } from "@/shared/layout/section";
-import FadeInUp from "@/features/animations/components/fade-in-up";
-import { content } from "@/shared/constants/content";
 import Link from "next/link";
-import { Button } from "@/shared/components/ui/button";
+import { Header } from "@/features/header/header";
+import { Footer } from "@/features/footer/footer";
+import { TerrainMap } from "@/shared/brand/terrain-map";
 
 export default function NotFound() {
-  const { label, title, description, button } = content.notFound;
-
   return (
-    <Section variant="hero" size="xs" align="center">
-      <FadeInUp>
-        <span className="text-accent body-md mb-4 block">{label}</span>
-      </FadeInUp>
-
-      <FadeInUp delay={0.1}>
-        <h1 className="heading-xl mb-4">{title}</h1>
-      </FadeInUp>
-
-      <FadeInUp delay={0.2}>
-        <p className="body-md max-w-[460px] mb-8">{description}</p>
-      </FadeInUp>
-
-      <FadeInUp delay={0.3}>
-        <Link href="/">
-          <Button variant='outline' size="lg">{button}</Button>
-        </Link>
-      </FadeInUp>
-    </Section>
+    <>
+      <Header />
+      <main id="main-content" tabIndex={-1} className="outline-none">
+        <section className="relative min-h-[80svh] flex items-center overflow-hidden pt-(--header-h)">
+          <TerrainMap name="not-found" className="absolute inset-0 opacity-(--contour-opacity)" />
+          <div className="shell relative">
+            <h1 className="t-h1 max-w-[16ch]">This page doesn&apos;t exist.</h1>
+            <p className="t-body text-ink-muted mt-(--s-4) measure">
+              The link may be out of date, or the address mistyped. Everything is on the home page.
+            </p>
+            <Link href="/" className="btn mt-(--s-7)">
+              Go to the home page
+            </Link>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

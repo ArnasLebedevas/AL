@@ -1,0 +1,100 @@
+/* ------------------------------------------------------------------
+   Design tokens.
+   Colours are NOT defined here: they come from src/shared/theme/palette.ts
+   (inlined in <head> as --bg, --surface, --ink, --ink-muted, --line,
+   --line-strong, --accent, --accent-ink, --accent-fill, --on-accent, --focus)
+   so the site, favicon, OG image and CV share one source.
+------------------------------------------------------------------- */
+
+:root {
+  /* Type scale, fluid 360 → 1600px */
+  /* Quiet scale: one clear display size, everything else close to body. */
+  --fs-display: clamp(2.125rem, 1.45rem + 2.9vw, 4.25rem);
+  --fs-h1: clamp(1.875rem, 1.5rem + 1.6vw, 3rem);
+  --fs-h2: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --fs-h3: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --fs-body: clamp(0.9375rem, 0.9rem + 0.15vw, 1.0625rem);
+  --fs-small: clamp(0.8125rem, 0.8rem + 0.06vw, 0.875rem);
+  --fs-mono: 0.75rem;
+
+  /* Display face is set condensed, like map lettering */
+  --wdth-display: 70;
+
+  /* Spacing (4 → 192) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --section-pad: clamp(48px, 5.5vw, 104px);
+
+  /* Grid */
+  --cols: 4;
+  --gutter: 16px;
+  --margin: 20px;
+  --max: 1240px;
+  --header-h: 64px;
+
+  /* Motion: one quart family, short durations. */
+  --d-sm: 200ms;
+  --d-md: 320ms;
+  --d-lg: 560ms;
+  --d-xl: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --stagger-list: 40ms;
+
+  /* Images: one grade everywhere (see .photo in base.css): colour slightly muted. */
+  --photo-filter: saturate(0.88);
+  --contour-opacity: 0.42;
+  /* The page-wide contour field: faint enough that text contrast is unaffected. */
+  --field-opacity: 0.16;
+
+  /* Hero waits for the intro monogram on first visit only (see layout). */
+  --intro-delay: 0ms;
+}
+
+[data-theme="dark"] {
+  --contour-opacity: 0.3;
+  --field-opacity: 0.14;
+  --photo-filter: saturate(0.88) brightness(0.95);
+}
+
+@media (min-width: 600px) {
+  :root { --cols: 8; --gutter: 20px; --margin: 32px; }
+}
+@media (min-width: 900px) {
+  :root { --cols: 12; --gutter: 24px; --margin: 48px; --fs-mono: 0.8125rem; --header-h: 68px; }
+}
+@media (min-width: 1280px) {
+  :root { --gutter: 32px; --margin: 64px; }
+}
+@media (min-width: 1920px) {
+  :root { --gutter: 40px; --max: 1440px; }
+}
+
+@theme inline {
+  --font-display: var(--font-archivo);
+  --font-sans: var(--font-atkinson);
+  --font-mono: var(--font-martian);
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-focus: var(--focus);
+
+  --breakpoint-sm: 37.5rem;
+  --breakpoint-md: 56.25rem;
+  --breakpoint-lg: 80rem;
+  --breakpoint-xl: 120rem;
+  --breakpoint-2xl: 160rem;
+}
