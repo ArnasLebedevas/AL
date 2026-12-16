@@ -24,7 +24,7 @@ export function About() {
         <InView
           as="figure"
           amount={0.3}
-          className="about-sheet col-span-full sm:col-span-6 sm:col-start-2 md:col-span-5 md:col-start-4 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 self-start"
+          className="about-sheet col-span-full max-sm:w-[min(72%,17rem)] sm:max-md:w-[min(45%,18rem)] max-md:justify-self-center md:col-span-5 md:col-start-4 lg:col-span-4 lg:col-start-9 lg:row-span-2 lg:row-start-1 self-start"
         >
           <div className="sheet">
             <div className="frame relative aspect-[4/5]">
@@ -32,7 +32,7 @@ export function About() {
                 src="/images/summit.webp"
                 alt={`${person.name} on a mountain ridge at sunset, pointing across the valley`}
                 fill
-                sizes="(min-width: 1280px) 420px, (min-width: 900px) 38vw, (min-width: 600px) 70vw, 92vw"
+                sizes="(min-width: 1280px) 420px, (min-width: 900px) 38vw, (min-width: 600px) 45vw, 72vw"
                 quality={90}
                 className="photo object-cover"
               />
