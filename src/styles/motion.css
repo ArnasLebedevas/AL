@@ -110,11 +110,16 @@
     inset: -9px;
     pointer-events: none;
     --t: var(--line-strong);
+    /* 8 divisions across, 10 down. The period is (100% - 1px) / n so the
+       last tick lands exactly on the far edge: every corner gets the same
+       L-shaped mark, whatever size the sheet is. */
+    --x: calc((100% - 1px) / 8);
+    --y: calc((100% - 1px) / 10);
     background:
-      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px 12.5%) top / 100% 5px no-repeat,
-      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px 12.5%) bottom / 100% 5px no-repeat,
-      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px 10%) left / 5px 100% no-repeat,
-      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px 10%) right / 5px 100% no-repeat;
+      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px var(--x)) top / 100% 5px no-repeat,
+      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px var(--x)) bottom / 100% 5px no-repeat,
+      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px var(--y)) left / 5px 100% no-repeat,
+      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px var(--y)) right / 5px 100% no-repeat;
   }
   /* The map behind the portrait sits a little further back: it moves the
      other way to the pointer, at a third of the distance. */
@@ -148,6 +153,11 @@
     opacity: var(--field-opacity);
   }
   .field-b { opacity: calc(var(--field-opacity) * 0.7); }
+  /* The field is sized to the viewport, so every resize step re-draws
+     thousands of contour lines and the browser shows a stretched old frame
+     until it catches up. Hide it while the window is resizing. */
+  .contour-field { transition: opacity var(--d-md) var(--ease-out); }
+  :root[data-resizing] .contour-field { opacity: 0; transition: none; }
   /* The chart sits on plain paper so its gridlines read cleanly over the field. */
   .route-chart { background: var(--bg); }
 

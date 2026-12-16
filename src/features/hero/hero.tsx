@@ -6,7 +6,7 @@ import { HeroCta } from "./hero-cta";
 import { TerrainMap } from "@/shared/brand/terrain-map";
 import { HeroTile } from "./hero-tile";
 
-const PHOTO_SIZES = "(min-width: 1280px) 420px, (min-width: 900px) 38vw, (min-width: 600px) 70vw, 92vw";
+const PHOTO_SIZES = "(min-width: 1280px) 420px, (min-width: 900px) 38vw, (min-width: 600px) 45vw, 72vw";
 
 /** Splits the headline into masked words so it can rise once on load. */
 function Headline({ text }: { text: string }) {
@@ -62,7 +62,7 @@ export function Hero() {
         {/* The hero photo, printed as a map sheet with a graduated neatline. The
             portrait is a cutout standing on its own contour map, the summit
             behind the head. */}
-        <HeroTile className="hero-tile col-span-full sm:col-span-6 sm:col-start-2 md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
+        <HeroTile className="hero-tile col-span-full max-sm:w-[min(72%,17rem)] sm:max-md:w-[min(45%,18rem)] max-md:justify-self-center md:col-span-5 md:col-start-8 lg:col-span-4 lg:col-start-9">
           <div className="sheet">
             <div className="frame hero-tile-frame aspect-[4/5]">
               <TerrainMap name="portrait" className="hero-terrain absolute inset-0" />
