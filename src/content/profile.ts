@@ -1,6 +1,7 @@
 /**
  * The single content source for the website and the CV (/cv).
- * Facts only: anything not confirmed is left out and marked TODO.
+ * Facts only. Statements about how Arnas works that they haven't confirmed yet
+ * are marked "TODO confirm"; items with `confirmed: false` are never rendered.
  */
 
 const FIRST_ROLE_START = "2020-09";
@@ -19,7 +20,8 @@ const yearsWord =
 export const person = {
   name: "Arnas Lebedevas",
   initials: "AL",
-  title: "Senior Software Engineer",
+  // TODO: "AI engineer" needs one shipped example to point at in an interview.
+  title: "Senior Software & AI Engineer",
   location: "Vilnius, Lithuania",
   timeZone: "Europe/Vilnius",
   email: "arnaslebedevas@gmail.com",
@@ -40,31 +42,28 @@ export const person = {
 
 export const site = {
   title: `AL — ${person.name}, ${person.title}`,
-  description: `${person.name}, senior software engineer in Vilnius. ${years} years of C#, .NET and React, most of them on enterprise client platforms.`,
-};
-
-export const hero = {
-  label: "Start",
-  headline: "I build and look after .NET and React platforms for enterprise clients.",
-  intro: `Senior software engineer in Vilnius, ${yearsWord} years in. Most of that time has gone into long-running client systems, so I care as much about keeping code easy to change as about shipping the next feature.`,
-  cta: "View CV",
+  description: `${person.name}, senior software and AI engineer in Vilnius. C#, .NET and React for enterprise clients, with AI tools used under careful review.`,
 };
 
 const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
 
+export const hero = {
+  label: "Start",
+  headline: "I build web platforms with .NET and React.",
+  intro: `I'm based in Vilnius. For ${yearsWord} years I've worked as a software engineer on client and internal solutions, from the database to the interface.`,
+  cta: "View CV",
+};
+
 export const about = {
   title: "A bit more about me.",
   paragraphs: [
-    "I started in 2020 at Lobasoft, working on internal ERP and HRM systems in .NET. Since late 2021 I've been at SolutionLab Production, building and maintaining platforms for enterprise clients such as Cocomore, Inchcape and PPG.",
-    "Day to day that means C# and .NET services, GraphQL APIs and React front ends, plus a fair amount of older code that has to keep running while it changes. I talk to clients directly, so a good part of the work is turning loose requirements into something that can be built and supported.",
-    "Alongside that, from late 2024 to late 2025, I built apps and tooling for the Qubic network, tested its packages and smart contracts, and wrote technical posts for its developers.",
+    "I started in 2020 at Lobasoft, on internal ERP and HRM systems in .NET. Since October 2021 I've been at SolutionLab Production, working on platforms for clients such as Cocomore, Inchcape and PPG.",
+    "I build new features and maintain existing systems. I also spent about a year at Qubic, building tools, testing smart contracts and writing code documentation for the core developers.",
   ],
-  /** Short form for the facts list next to the About text. */
-  offHours: "Cycling, side projects and keeping an eye on the markets.",
 };
 
 /** Used as the CV's profile paragraph. */
-export const summary = `Senior software engineer with ${yearsWord} years in C#, .NET and React. Most of that time at SolutionLab Production, building and maintaining enterprise client platforms. Works directly with clients and is comfortable taking over existing systems and making them easier to change.`;
+export const summary = `Senior software engineer with ${yearsWord} years in software, mostly C#, .NET and React on enterprise client platforms. Works directly with clients, builds new features and maintains existing systems. Careful about architecture, security and reuse. Uses AI tools for drafts and reviews what they produce like any other code.`;
 
 export interface Role {
   company: string;
@@ -87,9 +86,9 @@ export const experience: Role[] = [
     stack: ["C#", ".NET", "EF Core", "React", "TypeScript", "Next.js", "Umbraco", "GraphQL", "Docker", "Azure"],
     highlights: [
       // TODO: add a measured result to any bullet you can (users, speed, cost, releases).
-      "Build and maintain platforms for enterprise clients including Cocomore, Inchcape and PPG, on both monolithic and microservice .NET systems.",
-      "Take features from data model to UI: EF Core, GraphQL, React, TypeScript and Next.js, shipped in Docker on Azure.",
-      "Work with clients directly to pin down requirements and technical limits before the build starts.",
+      "Build and maintain platforms for enterprise clients including Cocomore, Inchcape and PPG, across monolithic and microservice .NET systems.",
+      "Take features from data model to UI with EF Core, GraphQL, React, TypeScript and Next.js, shipped in Docker on Azure.",
+      "Agree requirements and technical limits with clients directly, before the build starts.",
       "Improve the performance and maintainability of existing client codebases.",
     ],
   },
@@ -99,11 +98,11 @@ export const experience: Role[] = [
     start: "2024-10",
     end: "2025-11",
     location: "Remote",
-    stack: [], // TODO: list the languages and tools you used on Qubic.
+    stack: ["React", "TypeScript", "Node.js"],
     highlights: [
       "Built applications and tooling for the Qubic network.",
-      "Tested npm packages, smart contracts and transaction workflows, and wrote reproducible bug reports for the core team.",
-      "Wrote technical and educational posts for developers building on Qubic.",
+      "Tested npm packages, smart contracts and transaction workflows, and sent the core team reproducible bug reports.",
+      "Wrote code documentation for Qubic's core developers.",
     ],
   },
   {
@@ -115,18 +114,19 @@ export const experience: Role[] = [
     stack: ["C#", ".NET"],
     highlights: [
       "Built and maintained internal ERP and HRM systems in .NET.",
-      "Turned requirements from business and operations teams into working features.",
+      "Turned requests from business and operations teams into working features.",
       "Refactored legacy code so it was easier to read and safer to change.",
     ],
   },
 ];
 
 export const skills = [
-  { group: "Back end", items: ["C#", ".NET", "EF Core", "GraphQL", "Microservices"] },
+  { group: "Back end", items: ["C#", ".NET", "Node.js", "EF Core", "GraphQL", "Microservices"] },
   { group: "Front end", items: ["React", "TypeScript", "Next.js", "Angular"] },
-  { group: "Mobile", items: ["Flutter"] },
+  { group: "Mobile", items: ["React Native", "Flutter"] },
   { group: "Cloud & DevOps", items: ["Azure", "Docker"] },
   { group: "CMS & Design", items: ["Umbraco", "Figma"] },
+  { group: "AI tools", items: ["GitHub Copilot", "Claude", "ChatGPT", "Gemini"] },
 ];
 
 export const education = [
@@ -146,34 +146,32 @@ export const certificates = [
 // (title, one-line problem and outcome, stack, links, optional 16:10 screenshot)
 // and a section in src/features/.
 
-export const interests = [
-  "Cycling, from short rides to long days out",
-  "Side projects",
-  "Investing and following the markets",
-];
-
-/** Navigation, in page order. `grid` is the section's square on the page map. */
+/** Navigation, in page order. */
 export const sections = [
-  { id: "experience", label: "Experience", grid: "B1" },
-  { id: "skills", label: "Skills", grid: "C1" },
-  { id: "process", label: "Process", grid: "C2" },
-  { id: "about", label: "About", grid: "D1" },
-  { id: "contact", label: "Contact", grid: "D2" },
+  { id: "experience", label: "Experience" },
+  { id: "engineering", label: "How I work" },
+  { id: "ai", label: "AI" },
+  { id: "skills", label: "Skills" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
 ] as const;
 
 export const headings = {
   experience: {
-    title: `${cap(yearsWord)} years, three roles.`,
+    title: `${cap(yearsWord)} years of building software.`,
     lede: "The line adds up time worked, so it gets steeper where two roles ran at once.",
+  },
+  engineering: {
+    title: "AI wrote the first draft. This is my review.",
+    lede: "Four things I check before anything ships, whoever or whatever wrote it.",
   },
   skills: {
     title: "What I work with, top to bottom.",
-    lede: "From what users click down to where it runs. Pick a layer to see where I've used it.",
+    lede: "From the tools I write with, through what users click, down to where it runs. Pick a layer to see where I've used it.",
   },
-  process: { title: "How a change gets from idea to production." },
   contact: {
-    title: "Hiring, or have a system that needs work? Get in touch.",
-    body: "Email is the quickest way to reach me.",
+    title: "Have a system that needs work, or a role to fill?",
+    body: "Email is the quickest way to reach me. I'm in Vilnius and used to working remotely.",
   },
 };
 
@@ -182,19 +180,66 @@ export const headings = {
  * Layer thickness follows the number of tools in the group, nothing more.
  */
 export const strata = [
+  { id: "ai", group: "AI tools", role: "What helps me write the rest", usedAt: "Personal projects, all the time. I test where AI reaches its limits, optimise how I work with it, and give it the right context for each project." },
   { id: "frontend", group: "Front end", role: "What people click", usedAt: "Client platforms at SolutionLab Production." },
-  { id: "mobile", group: "Mobile", role: "What people carry", usedAt: "Cross-platform apps." /* TODO: name a Flutter project or employer. */ },
+  { id: "mobile", group: "Mobile", role: "What people carry", usedAt: "Cross-platform apps." /* TODO: name a React Native or Flutter project, or the employer. */ },
   { id: "cms", group: "CMS & Design", role: "What editors and designers touch", usedAt: "Umbraco sites at SolutionLab Production." },
   { id: "backend", group: "Back end", role: "Where the rules live", usedAt: "Enterprise systems at SolutionLab Production; ERP and HRM at Lobasoft." },
   { id: "cloud", group: "Cloud & DevOps", role: "What everything stands on", usedAt: "Containers and hosting for SolutionLab Production clients." },
 ].map((layer) => ({ ...layer, items: skills.find((s) => s.group === layer.group)!.items }));
 
-// TODO: check these describe how you actually work; edit freely.
-export const process = [
-  { title: "Understand what's there", body: "Read the code, the data and the open tickets, and talk to the people who use the system before changing it." },
-  { title: "Write the plan down", body: "A short note on interfaces, data changes, risks and how to back out if it goes wrong." },
-  { title: "Ship in small steps", body: "Small pull requests, tests where the risk actually is, and a check before and after each release." },
-  { title: "Leave it easier to change", body: "Clear names, short notes and honest bug reports, so whoever touches it next moves faster." },
+/** Employers where a technology was part of the job, latest first. */
+export const usedAtWork = (tech: string) => experience.filter((role) => role.stack.includes(tech)).map((role) => role.company);
+
+/** A role's technologies sorted into the same layers, surface to bedrock, with the layer's name cut to one word or two. */
+export const stackLayers = (stack: string[]) =>
+  strata
+    .map(({ id, group, items }) => ({ id, name: group.split(" & ")[0], items: stack.filter((tech) => items.includes(tech)) }))
+    .filter((layer) => layer.items.length > 0);
+
+/** How AI tools fit into the work. TODO confirm every rule before publishing. */
+export const ai = {
+  title: "Where AI fits in my work.",
+  body: "I use GitHub Copilot, Claude, ChatGPT and Gemini. They're good at first drafts and at explaining code I haven't seen before. They're also wrong with complete confidence, often enough that nothing skips review.",
+  tools: ["GitHub Copilot", "Claude", "ChatGPT", "Gemini"],
+  gate: "My review",
+  result: "Merged",
+  rules: [
+    {
+      title: "What I hand over",
+      body: "Boilerplate, test scaffolding, repetitive refactors and a first read of unfamiliar code. Jobs where a mistake is easy to spot.",
+    },
+    {
+      title: "What I keep",
+      body: "Architecture, data model changes, permission logic and anything that touches production data. A model can suggest options. The decision is mine.",
+    },
+    {
+      title: "How I check it",
+      body: "I read the diff, run it, and look up any package or API it introduces, because models invent both. If I can't explain a line, it doesn't go in.",
+    },
+    {
+      // Hidden until confirmed: this is a promise about clients' data.
+      confirmed: false,
+      title: "What stays out of prompts",
+      body: "Secrets, credentials and personal data. Client code goes only into tools the client has agreed to.",
+    },
+  ] as { title: string; body: string; confirmed?: boolean }[],
+};
+
+/** CV section "How I work". TODO confirm. */
+export const practice = [
+  {
+    title: "Architecture and security",
+    body: "start with a well-divided monolith, split out a service only when release cycle, load or ownership calls for it, and keep permission checks next to the data.",
+  },
+  {
+    title: "Clean code and reuse",
+    body: "refactoring stays apart from behaviour changes, and shared code is extracted once the pattern has proved itself.",
+  },
+  {
+    title: "AI in development",
+    body: "GitHub Copilot, Claude, ChatGPT and Gemini for first drafts, test scaffolding, refactoring and unfamiliar code. The output gets the same review as any other code.",
+  },
 ];
 
 /** "10/2021" style dates, as on the CV. */

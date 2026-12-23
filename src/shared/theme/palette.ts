@@ -24,6 +24,7 @@ export const palette = {
     /** Fill behind button text: dark enough for AA with `onAccent`. */
     accentFill: "#8a4a10",
     onAccent: "#f5f7f6",
+    deep: "#0b1413",
   },
   dark: {
     bg: "#111d1c",
@@ -36,6 +37,7 @@ export const palette = {
     accentText: "#edb679",
     accentFill: "#e2a05a",
     onAccent: "#111d1c",
+    deep: "#0b1413",
   },
 } as const;
 
@@ -53,6 +55,7 @@ const toVars = (t: Theme) =>
     `--accent-ink:${t.accentText}`,
     `--accent-fill:${t.accentFill}`,
     `--on-accent:${t.onAccent}`,
+    `--deep:${t.deep}`,
     `--focus:${t.accentText}`,
   ].join(";");
 

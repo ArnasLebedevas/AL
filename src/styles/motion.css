@@ -1,64 +1,10 @@
 /* ------------------------------------------------------------------
-   Component + motion styles.
-   Motion is limited to one load sequence (intro mark, headline, portrait),
-   the experience route drawing on scroll, and direct responses to input
-   (menu, theme switch, copy confirmation). Transform / opacity / clip-path
-   only. Nothing is hidden unless motion is allowed and either a CSS
-   animation owns the hidden frame or script has confirmed the element is
-   off-screen, so no-JS and reduced motion always show everything.
+   Motion shared by the whole site. Each section keeps its own motion
+   next to its component; scroll-driven scenes use GSAP through
+   src/shared/motion/gsap.ts. Transform, opacity and clip-path only.
 ------------------------------------------------------------------- */
 
 @layer components {
-  /* ---------- Header ---------- */
-  .site-header {
-    background: var(--bg);
-  }
-  .scroll-progress {
-    height: 1px;
-    background: var(--accent);
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-  @supports (animation-timeline: scroll()) {
-    .scroll-progress {
-      animation: progress linear both;
-      animation-timeline: scroll(root);
-    }
-  }
-  @keyframes progress { to { transform: scaleX(1); } }
-
-  .mobile-menu {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    max-width: none;
-    height: 100dvh;
-    max-height: none;
-    margin: 0;
-    background: var(--bg);
-    color: var(--ink);
-  }
-  .mobile-menu::backdrop { background: transparent; }
-  html:has(.mobile-menu[open]) { overflow: hidden; }
-  .mobile-menu[open] .mobile-menu-link {
-    animation: menu-in var(--d-lg) var(--ease-out) both;
-    animation-delay: calc(var(--i) * var(--stagger-list));
-  }
-  @keyframes menu-in {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-  }
-
-  /* Theme toggle: sun and moon swap with a quarter turn. */
-  .theme-toggle { position: relative; }
-  .theme-icon {
-    grid-area: 1 / 1;
-    transition: opacity var(--d-md) var(--ease-out), transform var(--d-md) var(--ease-out);
-  }
-  .theme-icon-sun { opacity: 0; transform: rotate(-90deg) scale(0.6); }
-  [data-theme="dark"] .theme-icon-sun { opacity: 1; transform: none; }
-  [data-theme="dark"] .theme-icon-moon { opacity: 0; transform: rotate(90deg) scale(0.6); }
-
   /* Tooltip from data-tooltip: on hover (fine pointers) and keyboard focus. */
   .tooltip::after {
     content: attr(data-tooltip);
@@ -80,224 +26,6 @@
     .tooltip:hover::after { opacity: 1; translate: 0 0; transition-delay: 400ms; }
   }
   .tooltip:focus-visible::after { opacity: 1; translate: 0 0; }
-
-  /* ---------- Hero ---------- */
-  .word-mask {
-    display: inline-block;
-    overflow: clip;
-    overflow-clip-margin: 0.1em;
-    vertical-align: top;
-    padding-bottom: 0.06em;
-  }
-  .word { display: inline-block; }
-
-  .status-dot {
-    width: 8px;
-    height: 8px;
-    flex: none;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent);
-  }
-
-  /* ---------- Hero map sheet ----------
-     .sheet       graduated neatline ticks outside the frame
-     .hero-photo  moves a little with the pointer (colour on hover is in base.css) */
-  .sheet { position: relative; }
-  .sheet::before {
-    content: "";
-    position: absolute;
-    inset: -9px;
-    pointer-events: none;
-    --t: var(--line-strong);
-    /* 8 divisions across, 10 down. The period is (100% - 1px) / n so the
-       last tick lands exactly on the far edge: every corner gets the same
-       L-shaped mark, whatever size the sheet is. */
-    --x: calc((100% - 1px) / 8);
-    --y: calc((100% - 1px) / 10);
-    background:
-      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px var(--x)) top / 100% 5px no-repeat,
-      repeating-linear-gradient(90deg, var(--t) 0 1px, transparent 1px var(--x)) bottom / 100% 5px no-repeat,
-      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px var(--y)) left / 5px 100% no-repeat,
-      repeating-linear-gradient(180deg, var(--t) 0 1px, transparent 1px var(--y)) right / 5px 100% no-repeat;
-  }
-  /* The map behind the portrait sits a little further back: it moves the
-     other way to the pointer, at a third of the distance. */
-  .hero-terrain {
-    opacity: 0.75;
-    scale: 1.08;
-    translate: calc(var(--px, 0) * -3px) calc(var(--py, 0) * -3px);
-    transition: translate 700ms var(--ease-out);
-  }
-  /* Just enough scale to cover the 3px shift; more would soften the photo. */
-  .hero-photo {
-    scale: 1.02;
-    translate: calc(var(--px, 0) * 3px) calc(var(--py, 0) * 3px);
-    transition: translate 700ms var(--ease-out), filter 700ms var(--ease-out);
-  }
-
-  /* ---------- Contour field behind the page ---------- */
-  .contour-field {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    overflow: hidden;
-    pointer-events: none;
-  }
-  .field {
-    position: absolute;
-    left: -8%;
-    width: 116%;
-    top: -6vh;
-    height: 190vh;
-    opacity: var(--field-opacity);
-  }
-  .field-b { opacity: calc(var(--field-opacity) * 0.7); }
-  /* The field is sized to the viewport, so every resize step re-draws
-     thousands of contour lines and the browser shows a stretched old frame
-     until it catches up. Hide it while the window is resizing. */
-  .contour-field { transition: opacity var(--d-md) var(--ease-out); }
-  :root[data-resizing] .contour-field { opacity: 0; transition: none; }
-  /* The chart sits on plain paper so its gridlines read cleanly over the field. */
-  .route-chart { background: var(--bg); }
-
-  /* Short rule as a bullet, in the line colour. */
-  .bullet {
-    padding-left: var(--s-5);
-    background: linear-gradient(var(--line-strong), var(--line-strong)) 0 0.8em / 10px 1px no-repeat;
-  }
-
-  ::view-transition-group(*) {
-    animation-duration: var(--d-md);
-    animation-timing-function: var(--ease-in-out);
-  }
-  /* Never let a transition overlay swallow clicks. */
-  ::view-transition { pointer-events: none; }
-  @keyframes unmask-down {
-    from { clip-path: inset(0 0 100% 0); }
-    to { clip-path: inset(0 0 0 0); }
-  }
-
-  /* ---------- Experience: the route ---------- */
-  .route-area { fill: color-mix(in oklab, var(--accent) 9%, transparent); }
-  .route-ghost {
-    fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1px;
-    stroke-dasharray: 3 5;
-  }
-  .route-line {
-    fill: none;
-    stroke: var(--accent);
-    stroke-width: 2.5px;
-  }
-  /* Size container, so the arrowhead can turn to the line's on-screen angle. */
-  .route-chart { container-type: size; }
-  .route-points { position: absolute; inset: 0; }
-  .route-point {
-    position: absolute;
-    left: calc(var(--x) * 100%);
-    bottom: calc(var(--y) * 100%);
-  }
-  .route-pin {
-    position: absolute;
-    width: 11px;
-    height: 11px;
-    left: -5.5px;
-    bottom: -5.5px;
-    background: var(--bg);
-    border: 2px solid var(--accent);
-    border-radius: 50%;
-  }
-  .route-label {
-    position: absolute;
-    bottom: 14px;
-    left: 0;
-    translate: -50% 0;
-    white-space: nowrap;
-    padding: 2px 6px;
-    background: var(--bg);
-  }
-  .route-point:first-child .route-label { translate: -10% 0; }
-  .route-point:last-child .route-label { translate: -90% 0; }
-  /* Today: an arrowhead pointing the way the line is heading. The slope is in
-     chart units, so it's scaled by the chart's real size (cqw/cqh) to get the
-     angle on screen. Without atan2 support it simply points right. */
-  /* Tip (right-centre) sits on the line's end point; it turns around the tip. */
-  .route-point:last-child .route-pin {
-    width: 18px;
-    height: 16px;
-    left: -18px;
-    bottom: -8px;
-    transform-origin: 100% 50%;
-    border: 0;
-    border-radius: 0;
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
-  }
-  @supports (rotate: atan2(1px, 1px)) {
-    .route-point:last-child .route-pin {
-      rotate: atan2(calc(var(--hy) * -100cqh), calc(var(--hx) * 100cqw));
-    }
-  }
-  .route-point:last-child .route-label { bottom: 18px; font-weight: 700; }
-  @media (max-width: 599px) {
-    .route-point:not(:last-child) .route-label { display: none; }
-  }
-
-  /* ---------- Skills: strata ---------- */
-  .stratum-base { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
-  .stratum-fill { opacity: 0.22; transition: opacity var(--d-sm) var(--ease-out); }
-  .stratum.is-active .stratum-fill { opacity: 0.85; }
-  .stratum.is-active .stratum-base { fill: color-mix(in oklab, var(--accent) 22%, var(--surface)); }
-  .strata-surface { stroke: var(--ink); stroke-width: 2; }
-  .stratum-label {
-    position: absolute;
-    translate: 0 -50%;
-    padding: 0 5px;
-    font-size: 0.6875rem;
-    line-height: 1.5;
-    white-space: nowrap;
-    color: var(--ink);
-    background: var(--surface);
-    pointer-events: none;
-  }
-  .stratum-label.is-active { background: var(--ink); color: var(--surface); }
-  @media (min-width: 900px) { .stratum-label { font-size: var(--fs-mono); } }
-  .strata-legend li { transition: background-color var(--d-sm) var(--ease-out); }
-  .strata-legend li.is-active {
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-
-  /* ---------- Process ---------- */
-  .process-rule {
-    flex: 1;
-    height: 1px;
-    background: var(--line-strong);
-    transform-origin: left;
-  }
-
-  /* ---------- Contact ---------- */
-  .contact-email {
-    display: block;
-    font-size: clamp(1.375rem, 0.85rem + 2.5vw, 3rem);
-    line-height: 1;
-    font-weight: 700;
-    font-variation-settings: "wdth" 70;
-    overflow-wrap: anywhere;
-    transition: color var(--d-sm) var(--ease-out);
-  }
-  .contact-email:hover, .contact-email:focus-visible { color: var(--accent-ink); }
-  .contact-email-text { display: inline-block; transition: transform var(--d-sm) var(--ease-out); }
-  .contact-email:active .contact-email-text { transform: scale(0.985); }
-  .contact-email[data-state="copied"] .contact-email-text { animation: confirm var(--d-lg) var(--ease-out); }
-  @keyframes confirm {
-    0% { clip-path: inset(0 0 0 0); opacity: 1; }
-    40% { clip-path: inset(0 100% 0 0); opacity: 0.4; }
-    41% { clip-path: inset(0 0 0 100%); }
-    100% { clip-path: inset(0 0 0 0); opacity: 1; }
-  }
 
   /* ---------- Context cursor ---------- */
   .context-cursor {
@@ -335,189 +63,50 @@
   }
   .context-cursor[data-active="true"] > * { opacity: 1; transform: scale(1); }
 
-  /* ---------- Magnetic ---------- */
-  .magnetic-inner { transition: transform var(--d-md) var(--ease-out); }
+  /* ---------- View transitions ---------- */
+  ::view-transition-group(*) {
+    animation-duration: var(--d-md);
+    animation-timing-function: var(--ease-in-out);
+  }
+  /* Never let a transition overlay swallow clicks. */
+  ::view-transition { pointer-events: none; }
 
-  /* ---------- Intro (first visit per session, ≤1.4s, skippable) ---------- */
-  .intro { display: none; }
-  [data-intro="play"] .intro {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    pointer-events: none;
-    animation: gone 1ms 1400ms forwards;
-  }
-  [data-intro="play"] .intro::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-    animation: intro-bg 380ms var(--ease-in-out) 950ms both;
-  }
-  /* The bar repeats the header's own layout (fixed to the same viewport box,
-     .shell, --header-h, centred row), so the mark lands exactly on the logo
-     whatever the margins, max width, root font size or scrollbar width.
-     The bar carries the flight (its own 50% = half the shell, which is
-     centred), the mark carries the zoom; same timing, so they compose. */
-  .intro-bar {
-    position: relative;
-    display: flex;
-    align-items: center;
-    height: var(--header-h);
-  }
-  .intro-mark {
-    width: 1.75rem; /* the header logo's size-7 */
-    height: 1.75rem;
-    color: var(--ink);
-  }
-  [data-intro="play"] .intro-bar { animation: intro-fly 420ms var(--ease-in-out) 920ms both; }
-  [data-intro="play"] .intro-mark { animation: intro-zoom 420ms var(--ease-in-out) 920ms both; }
-  .intro-mark path {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  [data-intro="play"] .intro-mark .mono-peak { animation: draw 640ms var(--ease-in-out) 0ms forwards; }
-  [data-intro="play"] .intro-mark .mono-stem { animation: draw 300ms var(--ease-out) 440ms forwards; }
-  [data-intro="play"] .intro-mark .mono-contour { animation: draw 260ms var(--ease-out) 660ms forwards; }
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes intro-fly {
-    from { transform: translate(calc(50% - var(--margin) - 0.875rem), calc(50svh - 50%)); }
-  }
-  @keyframes intro-zoom { from { transform: scale(4); } }
-  @keyframes intro-bg { to { opacity: 0; } }
-  [data-intro="play"] .header-logo svg { opacity: 0; animation: appear 1ms 1340ms forwards; }
-  @keyframes appear { to { opacity: 1; } }
-  @keyframes gone { to { visibility: hidden; } }
+  /* ---------- Theme reveal (see use-theme.ts) ---------- */
+  html[data-theme-reveal]::view-transition-new(root) { clip-path: var(--reveal-from); }
 }
 
-/* Hero waits for the intro. Unlayered, like the :root default in tokens.css,
-   or that default would always win. Held through "done" so the hero doesn't
-   jump when the intro tidies up; a skip drops it so the hero catches up. */
-:root[data-intro="play"],
-:root[data-intro="done"] { --intro-delay: 980ms; }
-
-/* ------------------------------------------------------------------
-   Motion that only runs when the visitor is fine with motion.
-------------------------------------------------------------------- */
+/* The root never cross-fades by itself: the theme reveal and the way to the CV
+   bring their own animation. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Hero statement: words rise out of their masks, once. */
-  .hero-statement .word {
-    animation: rise var(--d-xl) var(--ease-out) both;
-    animation-delay: calc(var(--intro-delay) + var(--i) * var(--stagger-list));
-  }
-  @keyframes rise { from { transform: translateY(105%); } }
-
-  .hero-fade {
-    animation: settle var(--d-lg) var(--ease-out) both;
-    animation-delay: calc(var(--intro-delay) + 380ms);
-  }
-  @keyframes settle { from { opacity: 0; } }
-
-  /* Map tile unmasks upward, the way a sheet is unrolled. */
-  .hero-tile-frame {
-    animation: unmask-up var(--d-xl) var(--ease-out) both;
-    animation-delay: calc(var(--intro-delay) + 160ms);
-  }
-  @keyframes unmask-up {
-    from { clip-path: inset(100% 0 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-  }
-
-  /* Arrival reveals. InView sets data-inview="false" only after hydration and
-     only for elements still off-screen, so without JS (or if the observer
-     never fires) nothing is hidden. Transitions sit on the "true" state:
-     hiding is instant, only the reveal animates. */
-
-  /* The About sheet unrolls the same way when it scrolls into view. */
-  .about-sheet[data-inview] .frame { transition: clip-path var(--d-xl) var(--ease-out); }
-  .about-sheet[data-inview] .sheet::before { transition: opacity var(--d-lg) var(--ease-out) 600ms; }
-  .about-sheet[data-inview="false"] .frame { clip-path: inset(100% 0 0 0); }
-  .about-sheet[data-inview="false"] .sheet::before { opacity: 0; }
-
-  /* The ticks on the sheet edge are drawn in with the photo. */
-  .sheet::before {
-    animation: settle var(--d-lg) var(--ease-out) both;
-    animation-delay: calc(var(--intro-delay) + 900ms);
-  }
-
-  /* Page field: slow ambient drift everywhere ... */
-  .field-a { animation: drift-a 48s var(--ease-in-out) infinite alternate; }
-  .field-b { animation: drift-b 64s var(--ease-in-out) infinite alternate; }
-  @keyframes drift-a { from { translate: -2% 0; } to { translate: 2% 1.5%; } }
-  @keyframes drift-b { from { translate: 2% 1%; } to { translate: -2% -1%; } }
-  /* ... and, where supported, scroll moves the two fields at different speeds,
-     so the lines slide across each other. */
-  @supports (animation-timeline: scroll()) {
-    .field-a {
-      animation: field-a linear both, drift-a 48s var(--ease-in-out) infinite alternate;
-      animation-timeline: scroll(root), auto;
-    }
-    .field-b {
-      animation: field-b linear both, drift-b 64s var(--ease-in-out) infinite alternate;
-      animation-timeline: scroll(root), auto;
-    }
-    @keyframes field-a { to { transform: translate3d(0, -80vh, 0); } }
-    @keyframes field-b { to { transform: translate3d(0, -35vh, 0) rotate(3deg); } }
-
-  }
-
-  /* Process: each step's rule pays out in sequence. */
-  .process[data-inview="false"] .process-rule { transform: scaleX(0); }
-  .process[data-inview="true"] .process-rule {
-    transition: transform var(--d-lg) var(--ease-out) calc(var(--i) * 240ms);
-  }
-
-  /* Strata settle into place layer by layer, bedrock last. */
-  .strata[data-inview="false"] :is(.stratum, .stratum-label) { opacity: 0; }
-  .strata[data-inview="true"] :is(.stratum, .stratum-label) {
-    transition: opacity var(--d-lg) var(--ease-out) calc(var(--i) * 70ms);
-  }
-
-  /* Experience: the route is drawn as you scroll through it (scrubbed),
-     with a time-based fallback where scroll timelines aren't supported.
-     The hidden frame lives only in the keyframes, so an inactive timeline
-     leaves the route drawn rather than blank. Longhands follow the
-     shorthand, which would otherwise reset animation-timeline to auto. */
-  @supports (animation-timeline: view()) {
-    .route { view-timeline-name: --route; }
-    .route .route-line {
-      animation: route-draw linear both;
-      animation-timeline: --route;
-      animation-range: entry 30% cover 50%;
-    }
-    .route .route-point {
-      animation: route-pin linear both;
-      animation-timeline: --route;
-      animation-range:
-        cover calc(14% + var(--x) * 34%)
-        cover calc(18% + var(--x) * 34%);
-    }
-  }
-  @keyframes route-draw {
-    from { clip-path: inset(0 100% 0 0); }
-    to { clip-path: inset(0 0 0 0); }
-  }
-  @keyframes route-pin {
-    from { opacity: 0; transform: scale(0.4); }
-    to { opacity: 1; transform: none; }
-  }
-  @supports not (animation-timeline: view()) {
-    .route[data-inview="false"] .route-line { clip-path: inset(0 100% 0 0); }
-    .route[data-inview="false"] .route-point { opacity: 0; transform: scale(0.4); }
-    .route[data-inview="true"] .route-line { transition: clip-path 1600ms var(--ease-in-out); }
-    .route[data-inview="true"] .route-point {
-      transition:
-        opacity var(--d-md) var(--ease-out) calc(var(--x) * 1500ms),
-        transform var(--d-md) var(--ease-out) calc(var(--x) * 1500ms);
-    }
-  }
-
-  /* Theme switch: the new theme is wiped in from the top. */
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-  html[data-theme-switch]::view-transition-new(root) {
-    animation: unmask-down var(--d-lg) var(--ease-in-out);
+}
+
+/* ---------- Home to CV and back: the button opens into the sheet ----------
+   Browsers without cross-document transitions just navigate. Unlayered, like the
+   general rules above, and never in print, where the
+   name would change how the sheet is drawn. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  .cv-sheet, html:not([data-theme-reveal]) .hero-cta { view-transition-name: cv-sheet; }
+
+  ::view-transition-group(cv-sheet) { animation-duration: 620ms; animation-timing-function: var(--ease-out); }
+  ::view-transition-old(cv-sheet), ::view-transition-new(cv-sheet) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    overflow: clip;
   }
+  /* Only the sheet is ever seen changing size; a stretched button label would be a blur. */
+  html:has(.cv-sheet)::view-transition-old(cv-sheet) { animation: none; opacity: 0; }
+  html:has(.cv-sheet)::view-transition-new(cv-sheet) { animation: none; }
+  html:has(.hero-cta)::view-transition-old(cv-sheet) { animation: leave 160ms linear 300ms both; }
+  html:has(.hero-cta)::view-transition-new(cv-sheet) { animation: arrive 160ms linear 420ms both; }
+  html:not([data-theme-reveal])::view-transition-old(root) { animation: leave 320ms var(--ease-out) both; }
+  html:not([data-theme-reveal])::view-transition-new(root) { animation: arrive 420ms var(--ease-out) both; }
+  @keyframes arrive { from { opacity: 0; } }
+  @keyframes leave { to { opacity: 0; } }
 }
 
 /* Reduced motion: everything is present and still; nothing is hidden. */
@@ -528,20 +117,5 @@
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
   }
-  .intro { display: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
-}
-
-@layer components {
-  .route-grid { position: absolute; inset: 0; pointer-events: none; }
-  .route-gridline {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(var(--y) * 100%);
-    border-bottom: 1px dashed var(--line);
-    color: var(--ink-muted);
-    font-size: 0.6875rem;
-    line-height: 1.6;
-  }
 }

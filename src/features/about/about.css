@@ -1,0 +1,94 @@
+@layer components {
+  .about {
+    position: relative;
+    background: var(--bg);
+    container-type: inline-size; /* cqw below */
+    overflow-x: clip; /* The drawn range runs on past both edges. */
+  }
+  .about-inner { position: relative; padding-top: var(--section-pad); }
+  .about-text { position: relative; z-index: 1; }
+
+  .about-story { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
+  .about-facts { margin-top: var(--s-6); }
+  .about-fact {
+    position: relative;
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+  }
+  /* A rule per fact, drawn on arrival. Pointing at a fact goes over it in ochre. */
+  .about-fact::before, .about-fact::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+    transform: scaleX(var(--drawn, 1));
+    transform-origin: left;
+  }
+  .about-fact::after {
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform var(--d-lg) var(--ease-out);
+  }
+  .about-fact:hover::after { transform: scaleX(1); }
+
+  /* ---------- The scene ----------
+     No frame: the photo's sky is transparent towards the top (in the file), its
+     sides dissolve, and its ridge runs on as drawn lines. Natural colour, nothing
+     over the person. It stands on the contact band. */
+  .about-scene {
+    position: relative;
+    width: min(68%, 26rem);
+    aspect-ratio: 4 / 5;
+    margin: var(--s-5) auto 0;
+    --light: oklch(from var(--accent) 0.91 0.085 84);
+  }
+  html[data-theme="dark"] .about-scene { --light: color-mix(in oklab, var(--accent) 46%, var(--bg)); }
+  /* The evening light behind the ridge carries on where the photo ends. */
+  .about-scene::before {
+    content: "";
+    position: absolute;
+    inset: 12% -45% 0;
+    background: radial-gradient(closest-side, rgb(from var(--light) r g b / 0.7), transparent);
+  }
+  /* The drawing is five photos wide and starts 3.4 to the left (see panorama.ts). */
+  .about-range { position: absolute; left: -340%; top: 0; width: 500%; max-width: none; height: 100%; }
+  .about-range path { vector-effect: non-scaling-stroke; }
+  .about-photo {
+    --shown: 1;
+    --right: #000;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    mask:
+      linear-gradient(to right, transparent, rgb(0 0 0 / 0.1) 6%, rgb(0 0 0 / 0.42) 13%, rgb(0 0 0 / 0.85) 20%, #000 26%, #000 78%, var(--right) 99%),
+      radial-gradient(circle at 56% 60%, #000 calc(var(--shown) * 130% - 30%), transparent calc(var(--shown) * 130%));
+    mask-composite: intersect;
+  }
+  @media (max-width: 56.2475rem) { .about-photo { --right: transparent; } }
+
+  @media (min-width: 56.25rem) {
+    .about-inner {
+      --photo: min(604px, 42cqw);
+      --column: min(100cqw - var(--margin) * 2, var(--max));
+      --text: min(560px, var(--column) - var(--photo) + var(--margin) - var(--s-7));
+      /* Between the text and the photo. */
+      --gap: calc(100cqw - var(--photo) - (100cqw - var(--column)) / 2 - var(--text));
+      /* Under the text only the foothills pass. */
+      --foot: calc(var(--section-pad) + 6cqw);
+      min-height: calc(var(--photo) * 1.18);
+      padding-bottom: var(--foot);
+    }
+    .about-text { width: var(--text); }
+    .about-scene { position: absolute; right: 0; bottom: 0; width: var(--photo); margin: 0; }
+    .about-scene::before { inset: 12% -20% 0 -70%; }
+    .about-range {
+      mask:
+        linear-gradient(to right, transparent calc(68% - var(--gap) * 0.9), #000 calc(68% - var(--gap) * 0.25)),
+        linear-gradient(to top, #000 calc(var(--foot) * 0.6), transparent calc(var(--foot) * 0.9));
+    }
+  }
+}

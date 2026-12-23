@@ -1,0 +1,72 @@
+@layer components {
+  /* ---------- The picture ----------
+     --land-w is the width that the drawing's 1240-unit page column takes, and
+     --lake how much of its foot is water. --shallows is the water below the
+     picture, which thins out into the next section. */
+  .landscape {
+    container-type: inline-size; /* cqw below resolves in the children that use these */
+    --col: min(100cqw - var(--margin) * 2, var(--max));
+    --side: calc((100cqw - var(--col)) / 2);
+    --map-h: min(86cqw, 548px);
+    --lake: calc(min(100cqw, 637.5px) * 0.25);
+    --shallows: calc(min(100cqw, 637.5px) * 95 / 375);
+    --dissolve: linear-gradient(to top, transparent, #000 calc(var(--shallows) * 1.25));
+  }
+  .landscape-map {
+    position: relative;
+    height: calc(var(--map-h) + var(--shallows));
+    overflow: hidden;
+    mask: var(--dissolve);
+    touch-action: pan-y;
+  }
+  .landscape-canvas, .landscape-still { position: absolute; pointer-events: none; }
+  .landscape-canvas { inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .landscape-map[data-live] .landscape-canvas { opacity: 1; }
+  .landscape-map[data-live] .landscape-still { visibility: hidden; }
+
+  /* The live map measures this box, so these numbers are the only ones. */
+  .landscape-still {
+    bottom: 0;
+    left: 0;
+    width: calc(min(100cqw, 637.5px) * 530 / 375);
+    max-width: none;
+    height: auto;
+  }
+  .landscape-still[data-composition="wide"] { display: none; }
+  .landscape-still path { vector-effect: non-scaling-stroke; }
+  .landscape-minor { stroke: var(--ink); stroke-opacity: 0.6; stroke-width: 1px; }
+  .landscape-arriving { stroke-opacity: 0.18; } /* As STILL.drift has it: just coming into view. */
+  .landscape-major { stroke: var(--accent); stroke-width: 1.8px; }
+  .landscape-sun { fill: var(--accent); }
+
+  @media (min-width: 56.25rem) {
+    .landscape {
+      --map-h: max(600px, min(100svh - 64px, 860px, 60cqw + 130px));
+      --land-w: min(var(--col), (var(--map-h) - 64px) * 1.8); /* The summit stays clear of the header. */
+      --lake: calc(var(--land-w) * 0.14);
+      --shallows: calc(var(--land-w) * 150 / 1240);
+      --edge: calc(var(--lake) + var(--shallows));
+    }
+    /* Clear ground under the text: the land starts to its right, only the lake reaches across. */
+    .landscape-map {
+      mask:
+        var(--dissolve),
+        linear-gradient(to right, transparent calc(var(--side) + var(--land-w) * 0.4), #000 calc(var(--side) + var(--land-w) * 0.5)),
+        linear-gradient(to top, #000 calc(var(--edge) - 24px), transparent calc(var(--edge) + 30px));
+      mask-composite: intersect, add;
+    }
+    .landscape-still[data-composition="narrow"] { display: none; }
+    .landscape-still[data-composition="wide"] {
+      display: block;
+      left: calc(var(--side) - var(--land-w) * 500 / 1240);
+      width: calc(var(--land-w) * 2240 / 1240);
+    }
+  }
+
+  /* ---------- Intro ----------
+     The live land rises. Until it is ready the still land
+     waits; if it is not ready within a second, it simply comes in. */
+  [data-intro="play"] .landscape-still { animation: land-in 400ms var(--ease-out) 1000ms both; }
+  [data-intro="play"] .landscape-canvas { transition: opacity 240ms linear; }
+  @keyframes land-in { from { opacity: 0; } }
+}

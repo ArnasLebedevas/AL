@@ -1,0 +1,244 @@
+@layer components {
+  /* ---------- Career: the ridge and the ground under it ---------- */
+  .career {
+    --ridge-h: clamp(150px, 44vw, 380px);
+    /* Same share of the ridge as DEPTH in profile.ts. */
+    --ridge-depth: calc(var(--ridge-h) * 0.27);
+    position: relative;
+    overflow-x: clip;
+  }
+
+  .career-sky { position: relative; }
+  .career-head {
+    position: relative;
+    z-index: 2;
+    padding-top: var(--s-8);
+    /* Room for the ridge and the "Now" pin standing on it. */
+    padding-bottom: calc(var(--ridge-h) + 76px);
+    pointer-events: none;
+  }
+  .career-heading { width: fit-content; pointer-events: auto; }
+
+  .career-ground {
+    padding-top: calc(var(--ridge-depth) + var(--s-5));
+    padding-bottom: var(--section-pad);
+  }
+
+  /* The box every coordinate refers to: the shell's content width, from the
+     line's lowest point (the ground's edge) to its highest. */
+  .ridge {
+    position: absolute;
+    z-index: 1;
+    bottom: 0;
+    height: var(--ridge-h);
+    left: max(var(--margin), calc((100% - var(--max)) / 2));
+    right: max(var(--margin), calc((100% - var(--max)) / 2));
+    touch-action: pan-y;
+  }
+  /* The pointer finds the marker a little above the line and down to the roles. */
+  .ridge::before {
+    content: "";
+    position: absolute;
+    inset: -64px -100vw calc(var(--ridge-depth) * -1);
+  }
+  .ridge-drawing { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+  .ridge-land { fill: var(--bg); }
+  html[data-theme="dark"] .ridge-land { fill: var(--deep); }
+  .ridge-cut { fill: none; stroke: var(--ink); stroke-width: 2px; }
+  .ridge-accent { fill: none; stroke: var(--accent); stroke-width: 3px; }
+  .ridge-accent-strong { stroke-width: 7px; }
+
+  .ridge-depth { fill: none; stroke: var(--line-strong); stroke-width: 1px; opacity: 0.6; }
+  .ridge-depth:nth-of-type(5n) { stroke: var(--accent); stroke-width: 1.5px; }
+  .ridge-depth:nth-of-type(n + 5) { opacity: 0.48; }
+  .ridge-depth:nth-of-type(n + 9) { opacity: 0.34; }
+
+  .ridge-glow-top { stop-color: var(--accent); stop-opacity: 0.3; }
+  .ridge-glow-end { stop-color: var(--accent); stop-opacity: 0; }
+  .ridge-stretch { opacity: 0; transition: opacity var(--d-md) var(--ease-out); }
+  .ridge-stretch[data-active="true"] { opacity: 1; }
+
+  .ridge-shaft { display: none; stroke: var(--line-strong); stroke-width: 1px; transition: stroke var(--d-md) var(--ease-out); }
+  .ridge-shaft[data-active="true"] { stroke: var(--accent); }
+
+  /* ---------- Pins ---------- */
+  .ridge-pin { position: absolute; width: 0; height: 100%; pointer-events: none; --stem: 26px; }
+  .ridge-dot {
+    position: absolute;
+    left: -7px;
+    top: -7px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2.5px solid var(--accent);
+  }
+  .ridge-stem {
+    position: absolute;
+    left: -0.75px;
+    bottom: calc(100% + 6px);
+    width: 1.5px;
+    height: var(--stem);
+    background: var(--ink);
+    transform-origin: bottom;
+  }
+  .ridge-label {
+    position: absolute;
+    right: -5px;
+    bottom: calc(100% + 6px + var(--stem));
+    padding-block: 5px;
+    white-space: nowrap;
+    pointer-events: auto;
+  }
+  .ridge-year { color: var(--ink-muted); }
+  a.ridge-label { text-decoration: underline transparent; text-underline-offset: 4px; transition: text-decoration-color var(--d-sm); }
+  a.ridge-label:hover, .ridge-pin[data-active="true"] a.ridge-label { text-decoration-color: var(--accent); }
+  /* The first pin stands at the left margin, so its label runs the other way. */
+  .ridge-pin:first-child .ridge-label { right: auto; left: -5px; }
+
+  /* Now: the only filled pin, with a slow ring, because this one is still moving. */
+  .ridge-pin-now .ridge-dot { background: var(--accent); }
+  .ridge-pin-now .ridge-label { font-weight: 700; }
+
+  /* ---------- Marker ---------- */
+  .ridge-marker { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity var(--d-sm) var(--ease-out); }
+  .ridge-marker[data-on="true"] { opacity: 1; }
+  .career[data-risen="false"] :is(.ridge-marker, .ridge-stretch) { opacity: 0; }
+  .ridge-marker-dot {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid var(--bg);
+    outline: 1.5px solid var(--accent);
+  }
+  .ridge-range:focus-visible ~ .ridge-marker .ridge-marker-dot { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Breaks the depth lines around it, the way a map prints its figures. */
+  .ridge-marker-label {
+    position: absolute;
+    left: 14px;
+    top: 18px;
+    padding: 2px 8px;
+    white-space: nowrap;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  html[data-theme="dark"] .ridge-marker-label { background: var(--deep); }
+  .ridge-marker[data-flip="true"] .ridge-marker-label { left: auto; right: calc(100% + 6px); top: 44px; }
+  .ridge-marker-label span { color: var(--accent-ink); }
+
+  /* ---------- Roles ---------- */
+  .role { position: relative; padding-block: var(--s-6); scroll-margin-top: calc(var(--header-h) + var(--s-4)); }
+  .role-rule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); transform-origin: left; }
+  .role:first-child .role-rule { display: none; }
+  .role-dates { color: var(--ink-muted); white-space: nowrap; }
+  .role-company { margin-top: var(--s-2); font-size: 1.5rem; line-height: 1.15; }
+  .role-highlights { display: grid; gap: var(--s-3) var(--s-6); margin-top: var(--s-4); color: var(--ink-muted); max-width: 60ch; }
+  .role-highlights, .role-dates { transition: color var(--d-md) var(--ease-out); }
+  .role[data-active="true"] :is(.role-highlights, .role-dates) { color: var(--ink); }
+
+  .role[data-current="true"] .role-end { color: var(--accent-ink); font-weight: 700; }
+  .role[data-current="true"] .role-end::after {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-left: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* ---------- Technologies, as a drill core ---------- */
+  .stack { margin-top: var(--s-5); container-type: inline-size; }
+  .stack-layer { --core: 1; position: relative; display: grid; gap: 6px; padding: 10px 0 12px 24px; }
+  /* The core: every segment a layer, darker towards the bedrock. */
+  .stack-layer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 10px;
+    background: color-mix(in oklab, var(--accent) var(--tone), var(--bg));
+    border-bottom: 2px solid var(--bg);
+    transform: scaleY(var(--core));
+    transform-origin: top;
+    transition: width var(--d-md) var(--ease-out);
+  }
+  .stack-layer:first-child::before { border-radius: 5px 5px 0 0; }
+  .stack-layer:last-child::before { border-bottom: 0; border-radius: 0 0 5px 5px; }
+  .stack-layer:only-child::before { border-radius: 5px; }
+  .stack-layer:has([data-lit="true"])::before { width: 16px; }
+  .stack-layer[data-layer="frontend"] { --tone: 100%; }
+  .stack-layer[data-layer="mobile"], .stack-layer[data-layer="cms"] { --tone: 74%; }
+  .stack-layer[data-layer="backend"] { --tone: 52%; }
+  .stack-layer[data-layer="cloud"] { --tone: 32%; }
+  .stack dt { color: var(--ink-muted); line-height: 28px; }
+  .stack ul { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stack-tech {
+    padding: 0 10px;
+    line-height: 26px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    color: var(--ink);
+    cursor: default;
+    transition: color var(--d-sm), border-color var(--d-sm), background-color var(--d-sm);
+  }
+  .stack-tech[data-lit="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  @container (min-width: 20rem) {
+    .stack-layer { grid-template-columns: 5.25rem minmax(0, 1fr); padding-block: 8px; }
+  }
+
+  @media (max-width: 37.4375rem) {
+    .ridge-label { font-size: 0.6875rem; letter-spacing: 0; }
+    .ridge-year { display: none; }
+    /* Two pins close together: the second stands taller and reads to the right. */
+    .ridge-pin:nth-child(1) .ridge-label { left: -14px; }
+    .ridge-pin:nth-child(2) { --stem: 52px; }
+    .ridge-pin:nth-child(2) .ridge-label { right: auto; left: -5px; }
+    .ridge-marker[data-flip="true"] .ridge-marker-label { top: 64px; }
+    .ridge-depth:nth-of-type(odd):not(:nth-of-type(5n)) { display: none; }
+  }
+
+  @media (min-width: 37.5rem) {
+    .career-head { padding-bottom: calc(var(--ridge-h) * 0.8); }
+    .role { display: grid; grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--s-6); }
+    .role-company { margin-top: -0.15em; }
+  }
+
+  @media (min-width: 75rem) {
+    .career { --ridge-h: clamp(350px, 32vw, 600px); }
+    .career-sky { min-height: calc(var(--ridge-h) + 184px); }
+    .career-head { padding-top: 72px; padding-bottom: calc(var(--ridge-h) * 0.5); }
+    .career-ground { padding-top: var(--ridge-depth); }
+    .ridge-pin { --stem: 34px; }
+    .ridge-shaft { display: block; }
+
+    /* Column edges are the pins' x positions, because both divide the same width by months. */
+    .roles { display: grid; grid-template-columns: var(--columns); }
+    .role { display: block; padding: 0 28px 0 18px; container-type: inline-size; }
+    .role-rule { display: none; }
+    .role-company { margin-top: var(--s-3); }
+    .role-highlights { font-size: var(--fs-small); line-height: 1.5; max-width: 48ch; }
+    @container (min-width: 32rem) {
+      .role-highlights { grid-template-columns: 1fr 1fr; max-width: none; }
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ridge-pin-now .ridge-dot::after {
+      content: "";
+      position: absolute;
+      inset: -2.5px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent);
+      animation: now-ring 2.8s var(--ease-out) infinite;
+    }
+  }
+  @keyframes now-ring {
+    from { transform: scale(1); opacity: 0.9; }
+    70%, to { transform: scale(2.4); opacity: 0; }
+  }
+}

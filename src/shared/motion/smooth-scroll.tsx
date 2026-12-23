@@ -2,6 +2,7 @@
 
 import Lenis from "lenis";
 import { useEffect } from "react";
+import { gsap, MOTION_OK, ScrollTrigger } from "./gsap";
 import { useFinePointer, useReducedMotion } from "./use-reduced-motion";
 
 let lenis: Lenis | null = null;
@@ -9,7 +10,8 @@ let lenis: Lenis | null = null;
 /**
  * Inertial scrolling on desktop pointers only. Touch devices keep native
  * scrolling (it already has momentum) and reduced-motion visitors get none.
- * autoRaf only ticks while Lenis is animating, so an idle page runs no loop.
+ * Lenis is driven by GSAP's ticker so scroll position and ScrollTrigger always
+ * agree on the same frame.
  */
 export function SmoothScroll() {
   const reduced = useReducedMotion();
@@ -17,18 +19,38 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (reduced || !fine) return;
-    lenis = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, autoRaf: true });
+    const instance = new Lenis({ lerp: 0.12, wheelMultiplier: 0.9, autoRaf: false });
+    const raf = (time: number) => instance.raf(time * 1000);
+    instance.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(raf);
+    gsap.ticker.lagSmoothing(0);
+    lenis = instance;
     return () => {
-      lenis?.destroy();
+      gsap.ticker.remove(raf);
+      gsap.ticker.lagSmoothing(500, 33);
+      instance.destroy();
       lenis = null;
     };
   }, [reduced, fine]);
 
+  // Trigger positions depend on text height, which changes when web fonts land
+  // and when the browser restores the page from the back/forward cache.
+  useEffect(() => {
+    let live = true;
+    document.fonts.ready.then(() => live && ScrollTrigger.refresh());
+    const restore = (e: PageTransitionEvent) => e.persisted && ScrollTrigger.refresh();
+    window.addEventListener("pageshow", restore);
+    return () => {
+      live = false;
+      window.removeEventListener("pageshow", restore);
+    };
+  }, []);
+
   return null;
 }
 
-/** The fixed header's height, so a section lands below it, not under it. */
-const headerOffset = () => -(document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0) - 16;
+/** How to scroll where Lenis is not running. */
+export const nativeScroll = (): ScrollBehavior => (matchMedia(MOTION_OK).matches ? "smooth" : "auto");
 
 /**
  * Scrolls to a section, then moves focus to its heading for keyboard and
@@ -46,12 +68,12 @@ export function scrollToId(id: string) {
     el.focus({ preventScroll: true });
   };
 
+  // Both respect scroll-padding-top, which keeps the section clear of the header.
   if (lenis) {
-    lenis.scrollTo(isTop ? 0 : target, { offset: isTop ? 0 : headerOffset(), onComplete: focus });
+    lenis.scrollTo(isTop ? 0 : target, { onComplete: focus });
   } else {
-    // CSS scroll-behavior and scroll-padding-top handle smoothness and the header offset.
-    if (isTop) window.scrollTo({ top: 0 });
-    else target.scrollIntoView({ block: "start" });
+    if (isTop) window.scrollTo({ top: 0, behavior: nativeScroll() });
+    else target.scrollIntoView({ block: "start", behavior: nativeScroll() });
     focus();
   }
   history.replaceState(null, "", isTop ? location.pathname : `#${id}`);

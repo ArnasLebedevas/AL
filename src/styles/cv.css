@@ -21,11 +21,11 @@
     width: 210mm;
     min-height: 297mm;
     margin-inline: auto;
-    padding: 15mm 16mm;
+    padding: 11.5mm 16mm;
     background: var(--surface);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 10.5pt;
+    font-size: 9.5pt;
     line-height: 1.42;
     border: 1px solid var(--line);
   }
@@ -58,7 +58,7 @@
     font-size: 9.5pt;
   }
 
-  .cv-section { margin-top: 4.5mm; }
+  .cv-section { margin-top: 3.1mm; }
   .cv-section h2 {
     font-family: var(--font-display);
     font-variation-settings: "wdth" var(--wdth-display);
@@ -71,7 +71,7 @@
 
   .cv-role-block + .cv-role-block { margin-top: 3mm; }
   .cv-row { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
-  h3.cv-row { font-family: var(--font-sans); font-size: 10.5pt; font-weight: 700; }
+  h3.cv-row { font-family: var(--font-sans); font-size: 9.5pt; font-weight: 700; }
   .cv-meta { flex: none; font-size: 9.5pt; font-weight: 400; color: var(--ink-muted); }
   .cv-bullets { margin-top: 1mm; display: grid; gap: 0.6mm; }
   /* Bullet rule is a background, not a positioned pseudo-element: positioned
@@ -82,6 +82,7 @@
   }
   .cv-stack { margin-top: 1mm; font-size: 9.5pt; color: var(--ink-muted); }
 
+  .cv-list { display: grid; gap: 0.8mm; }
   .cv-skills { display: grid; gap: 0.8mm; }
   /* Group name padded to a column, but group and tools stay one line of text. */
   .cv-skills strong { display: inline-block; min-width: 33mm; }

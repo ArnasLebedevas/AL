@@ -5,26 +5,21 @@ import { LocalTime } from "./local-time";
 
 export function Footer() {
   return (
-    <footer className="site-footer relative overflow-hidden border-t border-line">
-      <Monogram
-        className="footer-mark absolute -right-[4%] -bottom-[18%] w-[min(60vw,640px)] h-auto opacity-[0.08] pointer-events-none"
-        strokeWidth={2}
-      />
-
-      <div className="shell relative grid-cols gap-y-(--s-6) py-(--s-8) t-small">
-        <div className="col-span-full sm:col-span-4 md:col-span-4">
-          <Monogram className="size-7 mb-(--s-4)" />
-          <p className="font-semibold">{person.name}</p>
-          <p className="text-ink-muted">
-            {person.location}, <LocalTime timeZone={person.timeZone} />
-          </p>
-          <p className="t-mono text-ink-muted mt-(--s-2)" aria-hidden>
-            {person.coordinates.lat} {person.coordinates.lon}
-          </p>
-        </div>
-        <div className="col-span-full md:col-span-3 md:col-start-10 md:justify-self-end md:self-end flex md:flex-col md:items-end justify-between gap-(--s-4)">
+    <footer className="ground site-footer t-small" data-theme="dark" data-ground="dark">
+      <div className="shell footer-row">
+        <p className="footer-name">
+          <Monogram className="size-7" />
+          {person.name}
+        </p>
+        <p className="footer-place">
+          {person.location}, <LocalTime timeZone={person.timeZone} />
+        </p>
+        <p className="footer-coordinates t-mono" aria-hidden>
+          {person.coordinates.lat} {person.coordinates.lon}
+        </p>
+        <p className="footer-year">© {new Date().getFullYear()}</p>
+        <div className="footer-top">
           <BackToTop />
-          <p className="text-ink-muted">© {new Date().getFullYear()}</p>
         </div>
       </div>
     </footer>
