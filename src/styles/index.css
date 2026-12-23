@@ -2,4 +2,14 @@
 @import "./tokens.css";
 @import "./base.css";
 @import "./motion.css";
+@import "../features/header/header.css";
+@import "../features/landscape/landscape.css";
+@import "../features/hero/hero.css";
+@import "../features/experience/experience.css";
+@import "../features/review/review.css";
+@import "../features/ai/ai.css";
+@import "../features/skills/skills.css";
+@import "../features/about/about.css";
+@import "../features/contact/contact.css";
+@import "../features/footer/footer.css";
 @import "./cv.css";

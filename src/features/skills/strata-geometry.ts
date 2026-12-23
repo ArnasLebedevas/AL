@@ -1,47 +1,47 @@
-export interface StratumShape {
-  id: string;
-  d: string;
-  /** Vertical centre of the layer at the label's x position. */
-  labelY: number;
+export interface Rock {
+  /** Where the slab's box starts and how wide it is, in widths of the section. */
+  start: number;
+  span: number;
+  clipPath: string;
 }
 
+/** Distance from the top of the box to the mean line of the wave, in px. */
+const CREST = 28;
+
+const STEPS = 72;
+/** How far a slab runs past the edge it has to stay glued to, and past the edge it leads with. */
+const BLEED = 0.08;
+const TONGUE = 0.45;
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const px = (n: number) => `${n.toFixed(1)}px`;
+
 /**
- * Lays the skill groups out as a geological cross-section, surface to bedrock.
- * Thickness follows each group's tool count (with a floor so one-tool layers
- * stay legible); boundaries undulate so the layers read as rock, not bars.
+ * The outline of one layer: a waved top and underside, and one end that pinches
+ * out into a tongue, the way sediment thins at its leading edge. The tongue lies
+ * off screen once the layer has settled. Percentages across and pixels down keep
+ * the wave's height the same at every width, with nothing to measure in script.
  */
-export function buildStrata(layers: { id: string; weight: number }[], width = 1000, height = 560) {
-  const surface = 40;
-  const usable = height - surface;
-  const segments = 24;
-  const weights = layers.map((l) => Math.max(l.weight, 2.2));
-  const total = weights.reduce((a, b) => a + b, 0);
-  const labelIndex = 3; // x of the in-layer label, in segments
+export function rockOutline(index: number, from: "left" | "right"): Rock {
+  const start = from === "left" ? -BLEED : -TONGUE;
+  const span = 1 + BLEED + TONGUE;
 
-  const boundary = (offset: number, k: number) => {
-    const pts: [number, number][] = [];
-    for (let i = 0; i <= segments; i++) {
-      const x = (i / segments) * width;
-      const wave = Math.sin(i * 0.55 + k * 1.3) * 7 + Math.sin(i * 0.21 + k) * 10;
-      pts.push([x, offset + wave]);
-    }
-    return pts;
-  };
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let i = 0; i <= STEPS; i++) {
+    const u = start + (i / STEPS) * span;
+    const past = Math.max(0, from === "left" ? u - 1 - BLEED : -BLEED - u);
+    const pinch = smooth(Math.min(1, past / (TONGUE - BLEED)));
 
-  const lines: [number, number][][] = [boundary(surface, 0)];
-  let y = surface;
-  weights.forEach((w, k) => {
-    y += (w / total) * usable;
-    lines.push(k === weights.length - 1 ? boundary(height, k + 1).map(([x]) => [x, height]) : boundary(y, k + 1));
-  });
+    const crest = CREST + Math.sin(u * 7.7 + index * 1.9) * 9 + Math.sin(u * 17 + index * 4.1) * 4;
+    const base = 8 + Math.sin(u * 6.1 + index * 2.7) * 6;
+    const x = `${((i / STEPS) * 100).toFixed(2)}%`;
 
-  const toD = (pts: [number, number][]) => pts.map(([x, yy]) => `${x.toFixed(1)} ${yy.toFixed(1)}`).join("L");
+    top.push(
+      pinch ? `${x} calc(${px(crest)} * ${(1 - pinch).toFixed(3)} + (100% - ${px(base)}) * ${pinch.toFixed(3)})` : `${x} ${px(crest)}`,
+    );
+    bottom.push(`${x} calc(100% - ${px(base)})`);
+  }
 
-  const shapes: StratumShape[] = layers.map((l, k) => ({
-    id: l.id,
-    d: `M${toD(lines[k])}L${toD([...lines[k + 1]].reverse())}Z`,
-    labelY: (lines[k][labelIndex][1] + lines[k + 1][labelIndex][1]) / 2,
-  }));
-
-  return { shapes, surface: `M${toD(lines[0])}`, labelX: (labelIndex / segments) * width, width, height };
+  return { start, span, clipPath: `polygon(${[...top, ...bottom.reverse()].join(", ")})` };
 }

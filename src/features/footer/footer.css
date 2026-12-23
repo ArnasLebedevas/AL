@@ -1,0 +1,27 @@
+@layer components {
+  .site-footer { color: var(--ink-muted); }
+
+  /* Phones get the name and the way up on one line, the rest below. */
+  .footer-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--s-2) var(--s-5);
+    padding-block: var(--s-6);
+  }
+  .footer-name {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .footer-top { grid-area: 1 / 2; color: var(--ink); }
+  .footer-place { grid-column: 1 / -1; margin-top: var(--s-3); }
+  .footer-year { justify-self: end; }
+
+  @media (min-width: 900px) {
+    .footer-row { display: flex; justify-content: space-between; }
+    .footer-place { margin-top: 0; }
+  }
+}

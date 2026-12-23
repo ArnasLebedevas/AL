@@ -1,52 +1,46 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { useFinePointer, useReducedMotion } from "./use-reduced-motion";
+import { useRef } from "react";
+import { gsap, MOTION_OK, useGSAP } from "./gsap";
 
 /**
- * Pulls its child a few pixels toward the pointer, telling the visitor
- * "this is the thing to press". Fine pointers only; reduced motion disables it.
- * The outer span is measured and never moves (no feedback loop); the inner
- * one is moved by writing transform directly (no React state).
+ * Pulls its child a few pixels toward the pointer, telling the visitor "this is
+ * the thing to press", and lets it swing back. Mouse and full motion only. The
+ * outer span is measured and never moves, so there is no feedback loop.
  */
 export function Magnetic({ children, strength = 0.25 }: { children: React.ReactNode; strength?: number }) {
-  const outerRef = useRef<HTMLSpanElement>(null);
-  const innerRef = useRef<HTMLSpanElement>(null);
-  const fine = useFinePointer();
-  const reduced = useReducedMotion();
+  const outer = useRef<HTMLSpanElement>(null);
+  const inner = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    const outer = outerRef.current;
-    const inner = innerRef.current;
-    if (!outer || !inner || !fine || reduced) return;
+  useGSAP(() => {
+    gsap.matchMedia().add(`${MOTION_OK} and (hover: hover) and (pointer: fine)`, () => {
+      const area = outer.current;
+      const pull = inner.current;
+      if (!area || !pull) return;
 
-    let frame = 0;
-    const move = (e: PointerEvent) => {
-      if (e.pointerType === "touch") return;
-      const r = outer.getBoundingClientRect();
-      const x = (e.clientX - (r.left + r.width / 2)) * strength;
-      const y = (e.clientY - (r.top + r.height / 2)) * strength;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        inner.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-      });
-    };
-    const leave = () => {
-      cancelAnimationFrame(frame);
-      inner.style.transform = "";
-    };
-    outer.addEventListener("pointermove", move, { passive: true });
-    outer.addEventListener("pointerleave", leave);
-    return () => {
-      outer.removeEventListener("pointermove", move);
-      outer.removeEventListener("pointerleave", leave);
-      leave();
-    };
-  }, [fine, reduced, strength]);
+      const move = (e: PointerEvent) => {
+        const r = area.getBoundingClientRect();
+        gsap.to(pull, {
+          x: (e.clientX - r.left - r.width / 2) * strength,
+          y: (e.clientY - r.top - r.height / 2) * strength,
+          duration: 0.35,
+          overwrite: true,
+        });
+      };
+      const release = () => gsap.to(pull, { x: 0, y: 0, duration: 0.9, ease: "elastic.out(1, 0.4)", overwrite: true });
+
+      area.addEventListener("pointermove", move, { passive: true });
+      area.addEventListener("pointerleave", release);
+      return () => {
+        area.removeEventListener("pointermove", move);
+        area.removeEventListener("pointerleave", release);
+      };
+    });
+  }, [strength]);
 
   return (
-    <span ref={outerRef} className="magnetic inline-block">
-      <span ref={innerRef} className="magnetic-inner inline-block">
+    <span ref={outer} className="inline-block">
+      <span ref={inner} className="inline-block">
         {children}
       </span>
     </span>

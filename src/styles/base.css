@@ -34,10 +34,8 @@
     outline-offset: 2px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
-  /* Lenis (desktop pointers) takes over scrolling; let it, and keep native anchors working. */
+  /* No scroll-behavior: smooth here. It would animate the browser's own jump to a
+     #section on load, and start-up cuts that animation short. See smooth-scroll.tsx. */
   html.lenis, html.lenis body { height: auto; }
   .lenis.lenis-smooth { scroll-behavior: auto !important; }
   .lenis.lenis-stopped { overflow: hidden; }
@@ -65,15 +63,23 @@
     padding-block: var(--section-pad);
   }
 
-  /* ---------- Type ---------- */
-  .t-display {
-    font-size: var(--fs-display);
-    line-height: 0.96;
-    letter-spacing: -0.01em;
-    font-weight: 720;
+  /* ---------- Ground ----------
+     The page descends: daylight, underground, daylight, night. A dark stretch is
+     an element with class="ground" and data-theme="dark", so every token inside it
+     switches by itself. In the dark theme it goes one step deeper than the page. */
+  .ground {
+    --earth: var(--bg);
+    background: var(--earth);
+    color: var(--ink);
+    /* Closes the hairline that fractional display scaling opens between two stretches. */
+    box-shadow: 0 1px 0 var(--earth);
   }
+  html[data-theme="dark"] .ground { --earth: var(--deep); }
+
+  /* ---------- Type ---------- */
   .t-h1 { font-size: var(--fs-h1); line-height: 1; letter-spacing: -0.005em; }
   .t-h2 { font-size: var(--fs-h2); line-height: 1.08; }
+  .t-band { font-size: var(--fs-band); line-height: 1; letter-spacing: -0.005em; }
   .t-h3 { font-size: var(--fs-h3); line-height: 1.2; }
   .t-body { font-size: var(--fs-body); line-height: 1.6; }
   .t-small { font-size: var(--fs-small); line-height: 1.5; letter-spacing: 0.005em; }
@@ -91,28 +97,9 @@
   /* Headings receive focus after in-page navigation; no ring for mouse users. */
   [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 
-  /* ---------- Images: one art direction ----------
-     Every photo and screenshot: square corners, a 1px neatline in
-     --line-strong, no shadow, and the same palette tint. */
-  .frame {
-    position: relative;
-    overflow: hidden;
-    background: var(--surface);
-    /* Neatline. An inset outline paints above the image without a layer. */
-    outline: 1px solid var(--line-strong);
-    outline-offset: -1px;
-  }
-
-  /* One grade for every photo: colour turned down a little (--photo-filter),
-     nothing layered over it, so hair and shadows keep their detail. Hover
-     eases to the untouched photo. */
-  .photo {
-    filter: var(--photo-filter);
-    transition: filter 700ms var(--ease-out);
-  }
-  @media (hover: hover) {
-    .frame:hover .photo { filter: none; }
-  }
+  /* The portrait: colour turned down a little (--photo-filter) and nothing layered
+     over it, so skin, hair and shadows keep their detail. */
+  .photo { filter: var(--photo-filter); }
 
   /* ---------- Controls ---------- */
   .btn {
@@ -126,12 +113,30 @@
     font-size: var(--fs-small);
     background: var(--accent-fill);
     color: var(--on-accent);
-    transition: background-color var(--d-sm) var(--ease-out);
     cursor: pointer;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    transition: scale var(--d-sm) var(--ease-out);
   }
-  .btn:hover { background: color-mix(in oklab, var(--accent-fill) 86%, var(--ink)); }
+  /* On hover the ground rises to fill it. */
+  .btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    height: 170%;
+    background: var(--btn-ground, var(--ink));
+    clip-path: polygon(0 100%, 0 26%, 12% 16%, 24% 23%, 40% 2%, 52% 13%, 63% 5%, 78% 24%, 90% 17%, 100% 28%, 100% 100%);
+    transform: translateY(62%);
+    transition: transform 460ms var(--ease-out);
+  }
+  .btn:focus-visible::before { transform: translateY(-36%); }
+  @media (hover: hover) { .btn:hover::before { transform: translateY(-36%); } }
+  .btn:active { scale: 0.98; }
+  @media (forced-colors: active) { .btn { border: 1px solid; } }
 
-  /* Underline draws in from the left on hover; always visible for inline prose links. */
+  /* The underline is a contour, drawn in from the left; always visible for inline prose links. */
   .link {
     position: relative;
     transition: color var(--d-sm) var(--ease-out);
@@ -139,18 +144,17 @@
   .link::after {
     content: "";
     position: absolute;
-    inset: auto 0 -2px 0;
-    height: 1px;
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='5'%3E%3Cpath d='M0 2.5C8 .2 14 .4 24 2.5S40 4.7 48 2.5' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E");
+    inset: auto 0 -5px;
+    height: 5px;
     background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform var(--d-md) var(--ease-out);
+    mask: var(--wave) 0 0 / 48px 5px repeat-x;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 420ms var(--ease-out);
   }
+  .link-tap::after { bottom: 7px; }
   .link:hover, .link:focus-visible { color: var(--accent-ink); }
-  .link:hover::after, .link:focus-visible::after, .link[aria-current="true"]::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
+  .link:hover::after, .link:focus-visible::after { clip-path: inset(0); }
   .link-prose {
     text-decoration: underline;
     text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
@@ -170,15 +174,6 @@
     padding: var(--s-2) var(--s-4);
   }
   .skip-link:focus-visible { transform: none; }
-}
-
-@layer components {
-  /* Contour maps: a build-time SVG used as a mask over the accent colour. */
-  .terrain {
-    background-color: var(--accent);
-    -webkit-mask: var(--terrain) center / cover no-repeat;
-    mask: var(--terrain) center / cover no-repeat;
-  }
 }
 
 /* Unlayered on purpose: must beat text-colour utilities on nav links. */

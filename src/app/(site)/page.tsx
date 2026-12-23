@@ -1,7 +1,8 @@
 import { Hero } from "@/features/hero/hero";
 import { Experience } from "@/features/experience/experience";
 import { Skills } from "@/features/skills/skills";
-import { Process } from "@/features/process/process";
+import { Review } from "@/features/review/review";
+import { AiPractice } from "@/features/ai/ai-practice";
 import { About } from "@/features/about/about";
 import { Contact } from "@/features/contact/contact";
 
@@ -10,8 +11,9 @@ export default function Home() {
     <>
       <Hero />
       <Experience />
+      <Review />
+      <AiPractice />
       <Skills />
-      <Process />
       <About />
       <Contact />
     </>

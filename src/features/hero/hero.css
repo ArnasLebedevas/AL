@@ -1,0 +1,72 @@
+@layer components {
+  /* First light over the lake. It has faded out where the section ends, so nothing marks the edge. */
+  .hero {
+    display: grid;
+    --light: oklch(from var(--accent) 0.91 0.085 84);
+    --reach: calc(var(--lake) + var(--shallows));
+    background: radial-gradient(
+      78% var(--reach) at 58% calc(100% - var(--reach)),
+      rgb(from var(--light) r g b / 0.62),
+      rgb(from var(--light) r g b / 0.4) 32%,
+      rgb(from var(--light) r g b / 0.13) 68%,
+      transparent
+    );
+  }
+  html[data-theme="dark"] .hero { --light: color-mix(in oklab, var(--accent) 46%, var(--bg)); }
+  .hero-text { padding-block: calc(var(--header-h) + 20px) var(--s-2); }
+
+  .hero-byline > span { display: block; }
+  .hero-name { font-weight: 650; }
+
+  .hero-title {
+    font-size: clamp(2rem, 1.5rem + 2.1vw, 3.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    font-weight: 720;
+    margin-top: var(--s-5);
+    text-wrap: balance;
+  }
+  .hero-word { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: 0.06em; }
+  .hero-word > span { display: inline-block; }
+
+  .hero-intro { max-width: 30rem; margin-top: var(--s-4); }
+  .hero-status { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-weight: 600; }
+  .hero-status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-6); margin-top: var(--s-5); }
+
+  @media (min-width: 56.25rem) {
+    /* One cell for both: the text stands in the open sky above the lake. */
+    .hero > * { grid-area: 1 / 1; }
+    .hero-text {
+      position: relative;
+      z-index: 1;
+      align-self: start;
+      height: calc(var(--map-h) - var(--lake));
+      padding-block: calc(var(--header-h) + 8px) var(--s-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: safe center;
+      pointer-events: none; /* The land behind keeps following the pointer. */
+    }
+    .hero-text > * { max-width: calc(var(--land-w) * 0.46); }
+    .hero-text > .hero-intro { max-width: min(30rem, calc(var(--land-w) * 0.4)); }
+    .hero-text :is(a, h1, p) { pointer-events: auto; }
+    .hero-title { font-size: clamp(2.5rem, min(4.9vw, 8.6svh), 4.5rem); line-height: 0.94; }
+  }
+
+  /* Laptop windows with little height: the buttons still end above the lake. */
+  @media (min-width: 56.25rem) and (max-height: 45rem) {
+    .hero-text { padding-block: var(--header-h) var(--s-3); }
+    .hero-title { margin-top: 14px; }
+    .hero-intro { margin-top: var(--s-3); }
+    .hero-actions { margin-top: var(--s-4); }
+  }
+
+  /* Up out of the ground, left to right, in step with the mountains. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word > span { animation: hero-word 760ms var(--ease-out) calc(80ms + var(--i) * 45ms) both; }
+    /* Coming back from the CV, the page is already there when the sheet closes. */
+    html[data-from-sheet] .hero-word > span { animation: none; }
+    @keyframes hero-word { from { transform: translateY(106%); } }
+  }
+}

@@ -1,0 +1,142 @@
+@layer components {
+  .site-header { position: fixed; inset: 0 0 auto; z-index: 40; background: none; pointer-events: none; }
+
+  .header-row { display: flex; align-items: center; justify-content: space-between; height: var(--header-h); }
+  .header-bar { position: relative; color: var(--ink); background: var(--bg); pointer-events: auto; }
+  html[data-theme="dark"] .header-bar[data-tone="dark"] { background: var(--deep); }
+  .header-bar[data-tone="ochre"] {
+    background: var(--accent-fill);
+    /* On ochre there is one ink. */
+    --ink: var(--on-accent);
+    --ink-muted: var(--on-accent);
+    --accent: var(--on-accent);
+    --focus: var(--on-accent);
+  }
+  .header-bar[data-copy] { position: absolute; inset: 0; visibility: hidden; pointer-events: none; }
+  .header-bar[data-copy][data-shown] { visibility: visible; }
+
+  /* Over the hero at rest: no bar at all, only sky behind the nav. */
+  .header-bar:not([data-copy]) { transition: background-color var(--d-sm) linear; }
+  .site-header[data-clear] .header-bar:not([data-copy]) { background-color: transparent; }
+  /* The same before hydration, so the bar does not blink away. Without scripting it stays solid. */
+  @media (scripting: enabled) {
+    .header-bar:not([data-copy], [data-tone]) { background-color: transparent; }
+  }
+
+  .site-mark { margin: -8px; padding: 8px; }
+
+  /* ---------- Sections ---------- */
+  .header-nav { display: none; position: relative; }
+  .header-nav ul { display: flex; gap: 28px; }
+  .header-nav a { display: block; padding-block: 11px; color: var(--ink-muted); transition: color var(--d-sm) var(--ease-out); }
+  .header-nav a:hover, .header-nav a:focus-visible, .header-nav a[aria-current="true"] { color: var(--ink); }
+  .nav-marker {
+    position: absolute;
+    left: 0;
+    bottom: 7px;
+    width: 100px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0;
+    transition: transform 480ms var(--ease-in-out), opacity var(--d-sm) linear;
+  }
+  .nav-marker[data-on] { opacity: 1; }
+
+  /* ---------- Tools ---------- */
+  .header-tools { display: flex; align-items: center; gap: var(--s-4); }
+  .header-button { height: 44px; margin-right: -12px; padding-inline: 12px; cursor: pointer; }
+  .theme-toggle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: color var(--d-sm) var(--ease-out);
+  }
+  .theme-toggle:hover { color: var(--ink); }
+  /* Keyed off the page's theme: a bar over dark ground has data-theme too. */
+  .toggle-icon {
+    grid-area: 1 / 1;
+    width: 20px;
+    height: 20px;
+    transition: opacity var(--d-md) var(--ease-out), transform 480ms var(--ease-out);
+  }
+  html[data-theme="light"] .toggle-sun, html:not([data-theme]) .toggle-sun { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  html[data-theme="dark"] .toggle-moon { opacity: 0; transform: rotate(90deg) scale(0.6); }
+
+  /* How far down the page is, along the bar's lower edge. */
+  .header-progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    .header-progress { animation: header-progress linear both; animation-timeline: scroll(root); }
+  }
+  @keyframes header-progress { to { transform: scaleX(1); } }
+
+  @media (min-width: 56.25rem) {
+    .header-nav { display: block; }
+    .header-bar .header-button { display: none; }
+  }
+
+  /* ---------- Intro: the mark is drawn while the land rises ---------- */
+  [data-intro="play"] .site-mark path { stroke-dasharray: 1; animation: mark-draw 700ms var(--ease-in-out) both; }
+  [data-intro="play"] .site-mark .mono-stem { animation-duration: 420ms; animation-delay: 480ms; }
+  [data-intro="play"] .site-mark .mono-contour { animation-duration: 320ms; animation-delay: 860ms; }
+  @keyframes mark-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+  /* ---------- Small-screen menu ----------
+     Comes down like a sheet of land with a ridge for its lower edge. */
+  .site-menu {
+    --down: polygon(0 0, 100% 0, 100% 104.5%, 95% 103.3%, 90% 102.1%, 85% 101.5%, 80% 102.0%, 75% 103.4%, 70% 105.1%, 65% 106.2%, 60% 106.6%, 55% 106.5%, 50% 106.6%, 45% 107.0%, 40% 107.3%, 35% 107.2%, 30% 106.9%, 25% 106.9%, 20% 107.5%, 15% 108.7%, 10% 109.6%, 5% 109.6%, 0% 108.5%);
+    --up: polygon(0 0, 100% 0, 100% -7.5%, 95% -8.7%, 90% -9.9%, 85% -10.5%, 80% -10.0%, 75% -8.6%, 70% -6.9%, 65% -5.8%, 60% -5.4%, 55% -5.5%, 50% -5.4%, 45% -5.0%, 40% -4.7%, 35% -4.8%, 30% -5.1%, 25% -5.1%, 20% -4.5%, 15% -3.3%, 10% -2.4%, 5% -2.4%, 0% -3.5%);
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    overflow-y: auto;
+    background: var(--bg);
+    color: var(--ink);
+    pointer-events: auto;
+    clip-path: var(--up);
+    transition:
+      clip-path 460ms var(--ease-in-out),
+      display 460ms allow-discrete,
+      overlay 460ms allow-discrete;
+  }
+  .site-menu[open] { clip-path: var(--down); }
+  @starting-style { .site-menu[open] { clip-path: var(--up); } }
+  .site-menu::backdrop { background: transparent; }
+  html:has(.site-menu[open]) { overflow: hidden; }
+
+  .site-menu-nav { padding-block: var(--s-4) var(--s-7); }
+  .site-menu-nav li { overflow: clip; border-bottom: 1px solid var(--line); }
+  .site-menu-nav li a {
+    display: block;
+    padding-block: 14px;
+    font-size: clamp(2.25rem, min(12.5vw, 6.2svh), 4rem);
+    line-height: 1;
+    font-weight: 640;
+  }
+  .site-menu-nav ul + a { display: inline-block; margin-top: var(--s-5); padding-block: 10px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-menu[open] li a { animation: menu-rise 560ms var(--ease-out) calc(140ms + var(--i) * 50ms) both; }
+    @keyframes menu-rise { from { transform: translateY(105%); } }
+  }
+
+  @media (forced-colors: active) {
+    .header-nav a[aria-current="true"] { text-decoration: underline; }
+  }
+}

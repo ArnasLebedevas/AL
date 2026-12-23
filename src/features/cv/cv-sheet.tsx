@@ -3,8 +3,8 @@ import {
   education,
   experience,
   formatMonth,
-  interests,
   person,
+  practice,
   skills,
   summary,
 } from "@/content/profile";
@@ -69,10 +69,22 @@ export function CvSheet() {
         ))}
       </section>
 
+      <section className="cv-section" aria-labelledby="cv-practice">
+        <h2 id="cv-practice">How I work</h2>
+        <ul className="cv-list">
+          {practice.map((p) => (
+            <li key={p.title}>
+              <strong>{p.title}:</strong> {p.body}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="cv-section" aria-labelledby="cv-skills">
         <h2 id="cv-skills">Skills</h2>
         <ul className="cv-skills">
-          {skills.map((s) => (
+          {/* The AI tools are already named, with how they are used, under "How I work". */}
+          {skills.filter((s) => s.group !== "AI tools").map((s) => (
             <li key={s.group}>
               <strong>{s.group}:</strong> {s.items.join(", ")}
             </li>
@@ -93,11 +105,6 @@ export function CvSheet() {
         {certificates.map((c) => (
           <p key={c.title}>{c.href ? <a href={c.href}>{c.title}</a> : c.title}</p>
         ))}
-      </section>
-
-      <section className="cv-section" aria-labelledby="cv-interests">
-        <h2 id="cv-interests">Interests</h2>
-        <p>{interests.join(". ")}.</p>
       </section>
     </article>
   );
